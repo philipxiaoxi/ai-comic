@@ -2,6 +2,8 @@
 const Service = require('egg').Service;
 const fs = require('fs');
 const path = require('path');
+const { buildComicCoverPrompt } = require('../ai/prompt/comic-cover');
+const { resolveCoverSize, cropBufferToCoverAspect } = require('../ai/utils/cover-image');
 
 class ComicService extends Service {
   _mapStylePreset(presetRow) {
@@ -197,27 +199,38 @@ class ComicService extends Service {
       }
     }
 
-    // 组装封面提示词：标题 + 角色 + 画风
-    const styleText = comic.style_prompt
-      ? `，完全沿用该漫画的画风：${comic.style_prompt}`
-      : '';
-    const characterText = selectedCharacters.length > 0
-      ? '，画面中须包含参考图中的主要角色形象（保持角色外观、服装一致）'
-      : '';
+    const prompt = buildComicCoverPrompt({
+      title: comic.title,
+      stylePrompt: comic.style_prompt,
+      hasCharacters: selectedCharacters.length > 0,
+      customPrompt: params.prompt,
+    });
 
-    const prompt = params.prompt
-      || `生成《${comic.title}》的漫画封面主视觉图${characterText}${styleText}。`
-        + '参考市面上正式出版的漫画封面风格：构图大气、富有故事感，'
-        + `封面上须醒目展示标题文字“${comic.title}”，标题排版美观、有设计感（如居中/上部留白处大字标题配精美字体与装饰）；`
-        + '不要对白气泡、不要分镜格子、不要水印。';
+    const { config } = await this.ctx.service.aiImage.getProtocol(providerId);
+    const size = resolveCoverSize({
+      protocol: config.protocol,
+      model: config.model,
+      requestedSize: params.size,
+    });
 
     const result = await this.ctx.service.aiImage.generateFromPrompt({
       prompt,
       references,
       providerId,
-      size: params.size || '1024x1024',
+      size,
       filenamePrefix: 'cover',
     });
+
+    const imageDir = this.app.config.comicImageDir || 'public/images/comics';
+    const filepath = path.join(imageDir, result.imagePath);
+    if (result.imageBuffer) {
+      const cropped = cropBufferToCoverAspect(result.imageBuffer);
+      if (cropped !== result.imageBuffer) {
+        fs.writeFileSync(filepath, cropped);
+      }
+    }
+
+    this._removeCoverFile(comic.cover_image, result.imagePath);
 
     // result.imagePath 为纯文件名（如 cover_xxx.png），前端以 /images/comics/{filename} 访问
     const updated = await this.ctx.service.db.updateComic(id, userId, {
@@ -229,6 +242,18 @@ class ComicService extends Service {
 
     const updatedComic = await this.ctx.service.db.findComicByIdAndUserId(id, userId);
     return this.attachStylePreset(updatedComic);
+  }
+
+  _removeCoverFile(previousFilename, nextFilename) {
+    if (!previousFilename || previousFilename === nextFilename) return;
+    const basename = path.basename(previousFilename);
+    if (!basename.startsWith('cover_')) return;
+
+    const imageDir = this.app.config.comicImageDir || 'public/images/comics';
+    const previousPath = path.join(imageDir, basename);
+    if (fs.existsSync(previousPath)) {
+      fs.unlinkSync(previousPath);
+    }
   }
 }
 

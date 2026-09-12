@@ -7,27 +7,13 @@
     clickable
     @click="$emit('click', comic)"
   >
-    <div class="comic-card__image-container">
-      <v-img
-        v-if="comic.cover_image"
+    <comic-cover
         :src="coverImage"
         :alt="comic.title"
-        height="240"
-        position="center"
-        class="comic-card__image"
+        :variant="viewMode === 'list' ? 'list' : 'card'"
+        empty-text="暂无封面"
+        class="comic-card__cover"
       >
-        <template #placeholder>
-          <div class="comic-card__placeholder">
-            <v-icon size="48" color="grey-lighten-1">mdi-book-open-variant</v-icon>
-          </div>
-        </template>
-      </v-img>
-      
-      <div v-else class="comic-card__no-image">
-        <v-icon size="64" color="grey-lighten-1">mdi-book-open-variant</v-icon>
-        <span class="text-caption text-grey mt-2">暂无封面</span>
-      </div>
-      
       <div class="comic-card__overlay">
         <v-btn
           icon
@@ -60,7 +46,7 @@
           {{ comic.chapterCount }} 章节
         </v-chip>
       </div>
-    </div>
+      </comic-cover>
     
     <v-card-text class="comic-card__content">
       <h3 class="comic-card__title text-truncate">{{ comic.title }}</h3>
@@ -106,6 +92,7 @@
 <script setup>
 import { computed } from 'vue'
 import AppCard from '../base/AppCard.vue'
+import ComicCover from './ComicCover.vue'
 
 const props = defineProps({
   comic: {
@@ -127,7 +114,7 @@ const coverImage = computed(() => {
   if (props.comic.cover_image) {
     return `/images/comics/${props.comic.cover_image}`
   }
-  return null
+  return ''
 })
 
 // 展示风格名：优先预设名称，避免把整段技术文案甩给用户
@@ -166,13 +153,9 @@ function formatDate(dateStr) {
   height: auto;
 }
 
-.comic-card--list .comic-card__image-container {
+.comic-card--list .comic-card__cover {
   width: 200px;
   flex-shrink: 0;
-}
-
-.comic-card--list .comic-card__image {
-  height: 100%;
 }
 
 .comic-card--list .comic-card__content {
@@ -187,35 +170,8 @@ function formatDate(dateStr) {
   border-left: 1px solid var(--color-outline);
 }
 
-.comic-card__image-container {
+.comic-card__cover {
   position: relative;
-  overflow: hidden;
-  background: var(--color-surface-variant);
-}
-
-.comic-card__image {
-  transition: transform 0.3s ease;
-}
-
-.comic-card:hover .comic-card__image {
-  transform: scale(1.05);
-}
-
-.comic-card__placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  background: var(--color-surface-variant);
-}
-
-.comic-card__no-image {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 240px;
-  background: var(--color-surface-variant);
 }
 
 .comic-card__overlay {
@@ -301,7 +257,7 @@ function formatDate(dateStr) {
     flex-direction: column;
   }
   
-  .comic-card--list .comic-card__image-container {
+  .comic-card--list .comic-card__cover {
     width: 100%;
   }
   

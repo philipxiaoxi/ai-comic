@@ -18,21 +18,12 @@
           md="3"
         >
           <div class="showcase-card" @click="$emit('comic-click', comic)">
-            <div class="showcase-card__image">
-              <v-img
-                :src="comic.cover"
-                :alt="comic.title"
-                height="240"
-                position="center"
-                class="showcase-card__img"
-              >
-                <template #placeholder>
-                  <div class="showcase-card__placeholder">
-                    <v-icon size="48" color="grey-lighten-1">mdi-book-open-variant</v-icon>
-                  </div>
-                </template>
-              </v-img>
-              
+            <comic-cover
+              :src="comic.cover"
+              :alt="comic.title"
+              variant="card"
+              class="showcase-card__cover"
+            >
               <div class="showcase-card__overlay">
                 <v-btn
                   icon
@@ -53,7 +44,7 @@
                   {{ comic.style }}
                 </v-chip>
               </div>
-            </div>
+            </comic-cover>
             
             <div class="showcase-card__content">
               <h3 class="showcase-card__title">{{ comic.title }}</h3>
@@ -93,6 +84,8 @@
 </template>
 
 <script setup>
+import ComicCover from '../business/ComicCover.vue'
+
 const comics = [
   {
     id: 1,
@@ -170,26 +163,8 @@ defineEmits(['comic-click', 'view-all'])
   border-color: transparent;
 }
 
-.showcase-card__image {
+.showcase-card__cover {
   position: relative;
-  overflow: hidden;
-  background: var(--color-surface-variant);
-}
-
-.showcase-card__img {
-  transition: transform 0.3s ease;
-}
-
-.showcase-card:hover .showcase-card__img {
-  transform: scale(1.05);
-}
-
-.showcase-card__placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  background: var(--color-surface-variant);
 }
 
 .showcase-card__overlay {

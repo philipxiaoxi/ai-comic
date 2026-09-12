@@ -20,7 +20,8 @@
     "form-data": "^4.0.5",
     "jsonwebtoken": "^9.0.2",
     "openai": "^4.0.0",
-    "openid-client": "^5.7.1"
+    "openid-client": "^5.7.1",
+    "pngjs": "^7.0.0"
   },
   "devDependencies": {
     "egg-bin": "^6.6.0"

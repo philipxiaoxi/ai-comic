@@ -264,10 +264,12 @@ class ShortComicController extends Controller {
         });
       }
 
-      // 更新 cover_image
-      await ctx.service.db.updateComic(parseInt(comicId), userId, {
-        cover_image: filename
-      });
+      // 仅在尚无封面时用短篇页图占位，已有封面不覆盖
+      if (!comic.cover_image) {
+        await ctx.service.db.updateComic(parseInt(comicId), userId, {
+          cover_image: filename
+        });
+      }
 
       ctx.body = { data: { imageUrl: `/images/comics/${filename}` } };
     } catch (err) {

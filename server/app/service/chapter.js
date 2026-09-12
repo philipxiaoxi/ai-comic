@@ -204,8 +204,8 @@ class ChapterService extends Service {
       status: 'completed',
     });
 
-    // 更新漫画封面（如果是第一章）
-    if (chapter.chapter_number === 1) {
+    // 仅在尚无封面时用第一章页图占位，已有封面（含用户生成封面）不覆盖
+    if (chapter.chapter_number === 1 && !comic.cover_image) {
       await this.ctx.service.db.updateComic(chapter.comic_id, userId, {
         cover_image: result.imagePath,
       });

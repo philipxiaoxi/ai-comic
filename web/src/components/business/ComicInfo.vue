@@ -1,39 +1,26 @@
 <!-- web/src/components/business/ComicInfo.vue -->
 <template>
   <v-card class="comic-info" elevation="0">
-    <div class="comic-info__image-container">
-      <v-img
-        v-if="comic.cover_image"
+    <div class="comic-info__cover-wrap">
+      <comic-cover
         :src="coverImage"
         :alt="comic.title"
-        height="300"
-        position="center"
-        class="comic-info__image"
+        variant="featured"
+        empty-text="暂无封面"
+        class="comic-info__cover"
       >
-        <template #placeholder>
-          <div class="comic-info__placeholder">
-            <v-icon size="64" color="grey-lighten-1">mdi-book-open-variant</v-icon>
-          </div>
-        </template>
-      </v-img>
-      
-      <div v-else class="comic-info__no-image">
-        <v-icon size="80" color="grey-lighten-1">mdi-book-open-variant</v-icon>
-        <span class="text-body-1 text-grey mt-4">暂无封面</span>
-      </div>
-
-      <!-- 生成封面按钮（悬浮在封面右下角） -->
-      <v-btn
-        class="comic-info__generate-cover-btn"
-        color="primary"
-        :loading="generatingCover"
-        :disabled="generatingCover"
-        size="small"
-        @click="$emit('generate-cover')"
-      >
-        <v-icon left size="small">mdi-auto-fix</v-icon>
-        {{ comic.cover_image ? '重新生成封面' : '生成封面' }}
-      </v-btn>
+        <v-btn
+          class="comic-info__generate-cover-btn"
+          color="primary"
+          :loading="generatingCover"
+          :disabled="generatingCover"
+          size="small"
+          @click="$emit('generate-cover')"
+        >
+          <v-icon left size="small">mdi-auto-fix</v-icon>
+          {{ comic.cover_image ? '重新生成封面' : '生成封面' }}
+        </v-btn>
+      </comic-cover>
     </div>
     
     <v-card-text class="comic-info__content">
@@ -130,6 +117,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import ComicCover from './ComicCover.vue'
 
 const props = defineProps({
   comic: {
@@ -162,7 +150,7 @@ const coverImage = computed(() => {
   if (props.comic.cover_image) {
     return `/images/comics/${props.comic.cover_image}`
   }
-  return null
+  return ''
 })
 
 // 格式化日期
@@ -183,18 +171,14 @@ function formatDate(dateStr) {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
-.comic-info__image-container {
+.comic-info__cover-wrap {
+  padding: 20px 20px 0;
+  background:
+    linear-gradient(180deg, var(--color-surface-variant) 0%, var(--color-surface) 100%);
+}
+
+.comic-info__cover {
   position: relative;
-  overflow: hidden;
-  background: var(--color-surface-variant);
-}
-
-.comic-info__image {
-  transition: transform 0.3s ease;
-}
-
-.comic-info:hover .comic-info__image {
-  transform: scale(1.05);
 }
 
 .comic-info__generate-cover-btn {
@@ -207,23 +191,6 @@ function formatDate(dateStr) {
   border-radius: var(--border-radius-lg);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(4px);
-}
-
-.comic-info__placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  background: var(--color-surface-variant);
-}
-
-.comic-info__no-image {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 300px;
-  background: var(--color-surface-variant);
 }
 
 .comic-info__content {
